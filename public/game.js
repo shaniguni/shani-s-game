@@ -1,6 +1,6 @@
 // Pure Snake game logic: no DOM, no Firebase. Testable in Node.
 
-export const GRID = 20;
+export const GRID = 16;
 export const POINTS_PER_APPLE = 10;
 const START_DELAY = 150; // ms per step
 const MIN_DELAY = 70;

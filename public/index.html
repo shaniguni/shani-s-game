@@ -3,40 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#123d2a">
+  <meta name="theme-color" content="#fffaf0">
   <title>Snake — Shani's Game</title>
-  <meta name="description" content="Classic Snake for PC and mobile, with a shared leaderboard.">
+  <meta name="description" content="A cheerful Snake game for PC and mobile, with a shared leaderboard.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Reusable doodle stickers -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-star" viewBox="0 0 100 100">
+        <path d="M50 6c5 0 8 20 13 25s25 3 27 8-15 16-16 23 9 25 4 29-19-10-28-10-23 14-28 10 4-22 3-29S3 44 5 39s23-3 28-8S45 6 50 6z" fill="#ffcb2f"/>
+        <circle cx="37" cy="58" r="8" fill="#f7a1c4"/><circle cx="63" cy="58" r="8" fill="#f7a1c4"/>
+        <circle cx="42" cy="47" r="3" fill="#3a2a20"/><circle cx="58" cy="47" r="3" fill="#3a2a20"/>
+        <path d="M45 56q5 6 10 0" stroke="#3a2a20" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-flower" viewBox="0 0 100 100">
+        <g fill="#f47eb0">
+          <circle cx="50" cy="22" r="20"/><circle cx="77" cy="42" r="20"/><circle cx="67" cy="74" r="20"/>
+          <circle cx="33" cy="74" r="20"/><circle cx="23" cy="42" r="20"/>
+        </g>
+        <circle cx="50" cy="52" r="22" fill="#ffd84d"/>
+        <circle cx="42" cy="49" r="2.6" fill="#3a2a20"/><circle cx="58" cy="49" r="2.6" fill="#3a2a20"/>
+        <circle cx="38" cy="56" r="4" fill="#ffad7a"/><circle cx="62" cy="56" r="4" fill="#ffad7a"/>
+        <path d="M45 56q5 5 10 0" stroke="#3a2a20" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="44" fill="#ffb21e"/>
+        <circle cx="22" cy="62" r="11" fill="#ff7a3d" opacity=".75"/><circle cx="78" cy="62" r="11" fill="#ff7a3d" opacity=".75"/>
+        <circle cx="36" cy="40" r="6" fill="#2b211c"/><circle cx="64" cy="40" r="6" fill="#2b211c"/>
+        <path d="M28 58q22 24 44 0" stroke="#2b211c" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <main class="shell">
 
     <!-- Home -->
     <section id="home" class="screen active" aria-labelledby="home-title">
-      <h1 id="home-title" class="logo">Snake</h1>
-      <p class="tag">Eat apples. Grow long. Don't crash.</p>
+      <div class="hero">
+        <svg class="doodle d-star" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-star"/></svg>
+        <svg class="doodle d-flower" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-flower"/></svg>
+        <svg class="doodle d-sun" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-sun"/></svg>
+        <h1 id="home-title" class="logo">Snake</h1>
+        <p class="tag">Munch oranges. Grow long. Don't crash!</p>
+      </div>
 
       <div class="card">
         <h2>How to play</h2>
         <ul class="rules">
-          <li><b>Goal:</b> eat as many apples as you can. Each apple is <b>+10 points</b> and makes the snake longer.</li>
-          <li><b>Game over</b> if you hit a wall or your own tail.</li>
-          <li>The snake speeds up every 5 apples.</li>
+          <li><b>Goal:</b> eat as many oranges as you can. Each one is <b>+10 points</b> and makes the snake longer.</li>
+          <li><b>Game over</b> if you bump into a wall or your own tail.</li>
+          <li>The snake speeds up every 5 oranges.</li>
           <li><b>PC:</b> arrow keys or W A S D. <b>Space</b> or <b>P</b> pauses.</li>
-          <li><b>Phone:</b> swipe on the board, or use the arrow buttons.</li>
+          <li><b>Phone:</b> swipe on the board, or tap the arrow buttons.</li>
         </ul>
       </div>
 
       <form id="nick-form" class="card" novalidate>
         <label for="nick">Your nickname</label>
-        <input id="nick" name="nick" autocomplete="off" maxlength="16" placeholder="e.g. SnakeQueen" required>
+        <input id="nick" name="nick" autocomplete="off" maxlength="16" placeholder="e.g. SunnySnake" required>
         <p class="hint" id="nick-msg">2–16 letters, numbers, spaces, _ or -. Only your nickname is saved, nothing else.</p>
         <div class="row">
           <button type="submit" class="btn primary" id="play-btn">Play</button>
-          <button type="button" class="btn" data-go="board">Leaderboard</button>
+          <button type="button" class="btn pink" data-go="board">Leaderboard</button>
         </div>
       </form>
       <p class="status" id="conn"></p>
@@ -45,9 +78,9 @@
     <!-- Game -->
     <section id="game" class="screen" aria-label="Game">
       <div class="hud">
-        <div><span class="lbl">Score</span> <b id="score">0</b></div>
-        <div><span class="lbl">Best</span> <b id="best">0</b></div>
-        <button class="btn small" id="pause-btn" aria-label="Pause">Pause</button>
+        <div class="pill"><span class="lbl">Score</span><b id="score">0</b></div>
+        <div class="pill best"><span class="lbl">Best</span><b id="best">0</b></div>
+        <button class="btn small" id="pause-btn">Pause</button>
       </div>
       <div class="board-wrap">
         <canvas id="board" aria-label="Snake board"></canvas>
@@ -63,22 +96,26 @@
 
     <!-- Game over -->
     <section id="over" class="screen" aria-labelledby="over-title">
-      <h1 id="over-title">Game over</h1>
+      <h1 id="over-title">Game over!</h1>
       <div class="card center">
+        <svg class="face" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-sun"/></svg>
         <p class="big" id="final">0</p>
         <p class="newbest" id="newbest" hidden>New best!</p>
         <p class="status" id="save-msg"></p>
       </div>
       <div class="row">
         <button class="btn primary" id="again-btn">Play again</button>
-        <button class="btn" data-go="board">Leaderboard</button>
+        <button class="btn pink" data-go="board">Leaderboard</button>
         <button class="btn" data-go="home">Home</button>
       </div>
     </section>
 
     <!-- Leaderboard -->
     <section id="board-screen" class="screen" aria-labelledby="lb-title">
-      <h1 id="lb-title">Leaderboard</h1>
+      <div class="hero">
+        <svg class="doodle d-star" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-star"/></svg>
+        <h1 id="lb-title">Leaderboard</h1>
+      </div>
       <div class="card">
         <ol class="lb" id="lb"></ol>
         <p class="status" id="lb-msg">Loading…</p>

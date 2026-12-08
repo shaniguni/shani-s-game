@@ -104,51 +104,130 @@ function roundRect(x, y, w, h, r) {
   ctx.closePath();
 }
 
-function draw() {
-  // grass
+// Crayon grain, made once and laid over the whole board.
+const grainCanvas = document.createElement("canvas");
+grainCanvas.width = grainCanvas.height = 128;
+{
+  const g = grainCanvas.getContext("2d");
+  const img = g.createImageData(128, 128);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.random();
+    const light = v > 0.5;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = light ? 255 : 90;
+    img.data[i + 3] = Math.random() < 0.35 ? (light ? 46 : 22) : 0;
+  }
+  g.putImageData(img, 0, 0);
+}
+let grain = null;
+
+const DIR_V = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+function face(cx, cy, r, dx, dy, smile = true) {
+  // eyes looking in the direction (dx, dy); px/py is the sideways axis
+  const px = -dy, py = dx;
+  const fx = cx + dx * r * 0.25, fy = cy + dy * r * 0.25;
+  ctx.fillStyle = "#f7a1c4";
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(fx + px * s * r * 0.58 - dx * r * 0.18, fy + py * s * r * 0.58 - dy * r * 0.18, r * 0.2, r * 0.14, Math.atan2(py, px), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#3a2a20";
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(fx + px * s * r * 0.34 + dx * r * 0.08, fy + py * s * r * 0.34 + dy * r * 0.08, r * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (smile) {
+    ctx.strokeStyle = "#3a2a20";
+    ctx.lineWidth = Math.max(1.5, r * 0.09);
+    ctx.lineCap = "round";
+    const mx = fx + dx * r * 0.32, my = fy + dy * r * 0.32;
+    const a = Math.atan2(dy, dx);
+    ctx.beginPath();
+    ctx.arc(mx - dx * r * 0.12, my - dy * r * 0.12, r * 0.16, a - 1.0, a + 1.0);
+    ctx.stroke();
+  }
+}
+
+function drawOrange(gx, gy, now) {
+  const bob = Math.sin(now / 260) * cell * 0.04;
+  const x = (gx + 0.5) * cell, y = (gy + 0.55) * cell + bob, r = cell * 0.44;
+  ctx.fillStyle = "rgba(160,110,40,.18)";
+  ctx.beginPath(); ctx.ellipse(x, (gy + 0.95) * cell, r * 0.8, r * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ff8a2b";
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffa95a";
+  ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.32, 0, Math.PI * 2); ctx.fill();
+  // leaf star
+  ctx.fillStyle = "#4fae5a";
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.12 : r * 0.34;
+    ctx.lineTo(x + Math.cos(a) * rr, y - r * 0.92 + Math.sin(a) * rr * 0.7);
+  }
+  ctx.closePath(); ctx.fill();
+  face(x, y + r * 0.08, r * 0.9, 0, 1);
+}
+
+function draw(now = performance.now()) {
+  // paper board
   for (let y = 0; y < GRID; y++)
     for (let x = 0; x < GRID; x++) {
-      ctx.fillStyle = (x + y) % 2 ? "#2a7038" : "#2f7a3e";
+      ctx.fillStyle = (x + y) % 2 ? "#fff4d8" : "#fffaec";
       ctx.fillRect(x * cell, y * cell, cell + 1, cell + 1);
     }
 
-  // apple
-  if (game.apple) {
-    const ax = (game.apple.x + 0.5) * cell, ay = (game.apple.y + 0.55) * cell;
-    ctx.fillStyle = "rgba(0,0,0,.2)";
-    ctx.beginPath(); ctx.ellipse(ax, ay + cell * 0.36, cell * 0.3, cell * 0.1, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#e0432f";
-    ctx.beginPath(); ctx.arc(ax, ay, cell * 0.36, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,.45)";
-    ctx.beginPath(); ctx.arc(ax - cell * 0.12, ay - cell * 0.12, cell * 0.09, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#5bbd3a";
-    ctx.beginPath(); ctx.ellipse(ax + cell * 0.12, ay - cell * 0.38, cell * 0.14, cell * 0.07, -0.6, 0, Math.PI * 2); ctx.fill();
-  }
+  if (game.apple) drawOrange(game.apple.x, game.apple.y, now);
 
-  // snake (tail first so the head is on top)
-  const n = game.snake.length;
-  for (let i = n - 1; i >= 0; i--) {
-    const p = game.snake[i];
-    const pad = cell * (i === 0 ? 0.04 : 0.1);
-    const t = i / Math.max(1, n - 1);
-    ctx.fillStyle = `hsl(${92 - t * 20}, 68%, ${58 - t * 14}%)`;
-    roundRect(p.x * cell + pad, p.y * cell + pad, cell - pad * 2, cell - pad * 2, cell * 0.32);
+  // snake body: one soft tube through the segment centres
+  const pts = game.snake.map((p) => [(p.x + 0.5) * cell, (p.y + 0.5) * cell]);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  const tube = (w, color) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    if (pts.length === 1) ctx.lineTo(pts[0][0] + 0.01, pts[0][1]);
+    ctx.stroke();
+  };
+  ctx.save();
+  ctx.translate(cell * 0.04, cell * 0.1);
+  tube(cell * 0.86, "rgba(200,140,30,.22)"); // shadow
+  ctx.restore();
+  tube(cell * 0.86, "#ffcb2f");
+  tube(cell * 0.34, "#ffe27a"); // light belly stripe
+
+  // soft pink stripes every few segments
+  ctx.fillStyle = "#f7a1c4";
+  for (let i = 2; i < pts.length - 1; i += 3) {
+    const [x, y] = pts[i];
+    const prev = game.snake[i - 1], cur = game.snake[i];
+    const horiz = prev.y === cur.y;
+    ctx.beginPath();
+    ctx.ellipse(x, y, horiz ? cell * 0.14 : cell * 0.43, horiz ? cell * 0.43 : cell * 0.14, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // eyes
-  const h = game.snake[0];
-  const dx = { up: 0, down: 0, left: -1, right: 1 }[game.dir];
-  const dy = { up: -1, down: 1, left: 0, right: 0 }[game.dir];
-  const cx = (h.x + 0.5) * cell, cy = (h.y + 0.5) * cell;
-  for (const s of [-1, 1]) {
-    const ex = cx + dx * cell * 0.18 + dy * s * cell * 0.2;
-    const ey = cy + dy * cell * 0.18 + dx * s * cell * 0.2;
-    ctx.fillStyle = "#fff";
-    ctx.beginPath(); ctx.arc(ex, ey, cell * 0.13, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#14200f";
-    ctx.beginPath(); ctx.arc(ex + dx * cell * 0.04, ey + dy * cell * 0.04, cell * 0.065, 0, Math.PI * 2); ctx.fill();
+  // head
+  const [hx, hy] = pts[0];
+  const [dx, dy] = DIR_V[game.dir];
+  ctx.fillStyle = "#ffcb2f";
+  ctx.beginPath(); ctx.arc(hx, hy, cell * 0.58, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffe27a";
+  ctx.beginPath(); ctx.arc(hx - dx * cell * 0.25 - dy * cell * 0.2, hy - dy * cell * 0.25 + dx * cell * 0.2 - cell * 0.1, cell * 0.12, 0, Math.PI * 2); ctx.fill();
+  face(hx, hy, cell * 0.58, dx, dy, !game.over);
+  if (game.over) {
+    // little "oops" mouth
+    ctx.fillStyle = "#3a2a20";
+    ctx.beginPath(); ctx.arc(hx + dx * cell * 0.22, hy + dy * cell * 0.22, cell * 0.07, 0, Math.PI * 2); ctx.fill();
   }
+
+  // crayon grain over everything
+  if (!grain) grain = ctx.createPattern(grainCanvas, "repeat");
+  ctx.fillStyle = grain;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 
 // ---------- game loop ----------

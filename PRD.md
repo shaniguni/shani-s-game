@@ -6,7 +6,7 @@ Class assignment: build a simple standalone game with Claude Code in the cloud, 
 ## The game
 - **Idea:** "Snake": steer a snake around a grid, eat apples, grow longer, and don't crash.
 - **Rules**
-  - 20×20 grid. The snake starts with 3 segments in the middle, moving right.
+  - 16×16 grid. The snake starts with 3 segments in the middle, moving right.
   - Each apple adds +10 points and 1 segment. A new apple appears on a random free cell.
   - The game gets a bit faster every 5 apples, up to a speed limit.
   - The game ends if the snake hits a wall or its own body.
