@@ -1,11 +1,10 @@
-// Firebase web app config (Project settings → Your apps → Web app → SDK setup).
+// Firebase web app config (Project settings → Your apps → Web app).
 // These values are public by design; access is protected by firestore.rules.
-// Leave apiKey empty to run the game offline (no leaderboard).
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
+  apiKey: "AIzaSyDzBMXvdRldOYZxKpyWFU1eF19SSxWl-Rc",
+  authDomain: "shanigamesnake.firebaseapp.com",
+  projectId: "shanigamesnake",
+  storageBucket: "shanigamesnake.firebasestorage.app",
+  messagingSenderId: "796512774970",
+  appId: "1:796512774970:web:18b928c52c5e7b2f2d7e03",
 };
