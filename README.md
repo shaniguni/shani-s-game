@@ -2,7 +2,7 @@
 
 Classic Snake for PC and phones with a **shared leaderboard**. Pick a nickname, eat apples, grow longer, and don't crash into the walls or your own tail.
 
-**Play:** _link coming after the first deploy_
+**Play:** https://shanigamesnake.web.app
 
 ## How to play
 - Each apple is **+10 points** and makes the snake longer. The snake speeds up every 5 apples.
